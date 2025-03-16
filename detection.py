@@ -604,7 +604,9 @@ class IntrusionDetector:
                     evidence["photon-number-splitting"] += 2
         
         # Return the attack type with the most evidence
-        return max(evidence, key=evidence.get)
+        if not evidence:
+            return None
+        return max(evidence.items(), key=lambda x: x[1])[0]
     
     def get_detection_confidence(self, error_rate, additional_data=None):
         """
