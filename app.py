@@ -589,3 +589,175 @@ the quantum-generated key, which cannot be intercepted without detection.
 computational hardness (like factoring large numbers), which quantum computers may eventually break.
 QKD security is based on the laws of physics, making it theoretically immune to computational attacks.
 """)
+
+# Add Resources and Further Action section
+st.markdown("---")
+st.header("Resources and Further Action")
+
+# Create three columns for different types of resources
+res_col1, res_col2, res_col3 = st.columns(3)
+
+with res_col1:
+    st.subheader("🛡️ Privacy Tools")
+    st.markdown("""
+    **Open-Source Encryption Tools:**
+    * [Signal](https://signal.org/) - Encrypted messaging app
+    * [Tor Browser](https://www.torproject.org/) - Anonymous browsing
+    * [VeraCrypt](https://www.veracrypt.fr/) - Disk encryption software
+    * [GnuPG](https://gnupg.org/) - Email and file encryption
+    * [Tails OS](https://tails.boum.org/) - Privacy-focused operating system
+    
+    **Network Privacy:**
+    * [Pi-hole](https://pi-hole.net/) - Network-level ad and tracker blocking
+    * [Wireguard](https://www.wireguard.com/) - Modern VPN protocol
+    * [OpenVPN](https://openvpn.net/) - SSL/TLS based VPN
+    """)
+
+with res_col2:
+    st.subheader("📚 Education & Awareness")
+    st.markdown("""
+    **Learning Resources:**
+    * [Electronic Frontier Foundation](https://www.eff.org/issues/privacy) - Digital privacy guides
+    * [Privacy Tools](https://www.privacytools.io/) - Privacy tool recommendations
+    * [Surveillance Self-Defense](https://ssd.eff.org/) - Tips for safer online communications
+    * [How to disappear completely (album)](https://radiohead.com/library/#kid-a) - Maybe you are here to listen this
+    
+    **Understanding Surveillance:**
+    * [Privacy International](https://privacyinternational.org/) - Global privacy research
+    * [Tactical Tech](https://tacticaltech.org/) - Information politics
+    * [Data Detox Kit](https://datadetoxkit.org/) - Digital privacy guide
+    """)
+
+with res_col3:
+    st.subheader("🌍 Community & Action")
+    st.markdown("""
+    **Organizations to Support:**
+    * [Access Now](https://www.accessnow.org/) - Digital rights advocacy
+    * [Freedom of the Press Foundation](https://freedom.press/) - Journalism protection
+    * [ACLU Privacy & Technology](https://www.aclu.org/issues/privacy-technology) - Legal advocacy
+    * [Public Interest Tech](https://www.newamerica.org/pit/) - Tech for public good
+    
+    **Participate:**
+    * [Cryptoparties](https://www.cryptoparty.in/) - Privacy skill-sharing events
+    * [Internet Freedom Festival](https://internetfreedomfestival.org/) - Global gathering
+    * [Open Source Community](https://opensource.org/) - Join open source development
+    * [Public Lab](https://publiclab.org/) - Community environmental monitoring
+    """)
+
+st.subheader("Take The Next Step")
+st.info("""
+**From awareness to action:** Understanding quantum security principles is just the beginning. 
+The tools, resources, and communities listed above can help you take practical steps to protect 
+your privacy, support democratic technology development, and participate in building a more equitable 
+digital future.
+
+Knowledge without action changes little. The most important "encryption" is the one between 
+understanding and doing. What will you do with what you've learned today?
+""")
+
+# Add demonstration of secure communication
+st.markdown("---")
+st.header("Practical Application: Secure Messaging")
+
+# Function to encrypt/decrypt with XOR (simplified for demonstration)
+def xor_encrypt_decrypt(message, key):
+    # Convert message to binary
+    binary_message = ''.join(format(ord(char), '08b') for char in message)
+    
+    # Ensure the key is long enough (in a real system, the key would be expanded properly)
+    binary_key = ''.join(str(bit) for bit in key)
+    if len(binary_key) < len(binary_message):
+        binary_key = binary_key * (len(binary_message) // len(binary_key) + 1)
+    binary_key = binary_key[:len(binary_message)]
+    
+    # XOR operation
+    result = ''
+    for i in range(len(binary_message)):
+        result += '1' if binary_message[i] != binary_key[i] else '0'
+    
+    # Convert back to characters (for display purposes)
+    result_bytes = [result[i:i+8] for i in range(0, len(result), 8)]
+    encrypted_chars = [chr(int(byte, 2)) for byte in result_bytes]
+    
+    return ''.join(encrypted_chars)
+
+# Example communication scenario
+st.subheader("Demonstration: Secure Communication Channel")
+
+comm_col1, comm_col2 = st.columns([1, 1])
+
+with comm_col1:
+    st.markdown("### Alice's Terminal")
+    
+    # Get a sample key (for demonstration)
+    sample_key = [random.randint(0, 1) for _ in range(64)]
+    
+    # Display the key as binary
+    st.markdown("**Generated Quantum Key:**")
+    key_display = ''.join(str(bit) for bit in sample_key[:32]) + "..."
+    st.code(key_display)
+    
+    # Get message from user
+    message = st.text_input("Enter a message to encrypt:", "The revolution will not be privatized.")
+    
+    if message:
+        # Encrypt the message
+        encrypted_message = xor_encrypt_decrypt(message, sample_key)
+        
+        st.markdown("**Encrypted Message (sending through insecure channel):**")
+        st.code(repr(encrypted_message))
+        
+        # Set session state for Bob's side
+        if 'message' not in st.session_state:
+            st.session_state.message = message
+        if 'encrypted_message' not in st.session_state:
+            st.session_state.encrypted_message = encrypted_message
+        if 'key' not in st.session_state:
+            st.session_state.key = sample_key
+
+with comm_col2:
+    st.markdown("### Bob's Terminal")
+    
+    # Display received encrypted message
+    st.markdown("**Received Encrypted Message:**")
+    if 'encrypted_message' in st.session_state:
+        st.code(repr(st.session_state.encrypted_message))
+    else:
+        st.code("Waiting for message...")
+    
+    # Show decryption with key
+    if 'encrypted_message' in st.session_state and 'key' in st.session_state:
+        st.markdown("**Decryption with Quantum Key:**")
+        decrypted = xor_encrypt_decrypt(st.session_state.encrypted_message, st.session_state.key)
+        st.code(decrypted)
+        
+        # Check if Eve is present (for demonstration)
+        if eavesdropping_percentage > 0:
+            st.error("🚨 Warning: Eavesdropping detected on quantum channel! Key security may be compromised.")
+            st.markdown("""
+            Since intrusion was detected during key distribution, this key should not be trusted.
+            In a real QKD system, Alice and Bob would abort this key and start a new exchange.
+            """)
+        else:
+            st.success("✅ Message securely received and decrypted with quantum-generated key")
+
+# Add an explanation
+st.markdown("""
+### How Secure Messaging Works with QKD
+
+In a real implementation of quantum-secured communication:
+
+1. **Key Generation**: Alice and Bob first use QKD to establish a shared secret key
+2. **Intrusion Detection**: They verify no eavesdropping occurred during key distribution
+3. **Symmetric Encryption**: They use the quantum-generated key with traditional encryption algorithms 
+   (like AES) to encrypt their messages
+4. **Secure Communication**: The encrypted messages can be sent over any communication channel
+5. **Regular Key Renewal**: The quantum key is regularly refreshed to maintain security
+
+This ensures that even if an adversary captures the encrypted messages, they cannot decrypt them without
+the quantum-generated key, which cannot be intercepted without detection.
+
+**Key difference from traditional encryption**: In conventional systems, security often relies on 
+computational hardness (like factoring large numbers), which quantum computers may eventually break.
+QKD security is based on the laws of physics, making it theoretically immune to computational attacks.
+""")
