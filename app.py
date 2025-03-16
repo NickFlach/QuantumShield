@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import time
 import pandas as pd
+import random
 
 from quantum_utils import create_bell_pair, visualize_quantum_circuit
 from qkd_protocol import QKDProtocol
@@ -428,4 +429,163 @@ the underlying quantum mechanics.
 The advanced detection methods demonstrated in this simulation would be critical components
 of any real-world quantum cryptography system, helping to identify and mitigate sophisticated
 eavesdropping attempts.
+""")
+
+# Add a new section on ethical frameworks and societal implications
+st.markdown("---")
+st.header("Ethical Framework and Societal Impact")
+
+ethics_col1, ethics_col2 = st.columns([1, 1])
+
+with ethics_col1:
+    st.subheader("Democratizing Security")
+    st.markdown("""
+    As security and surveillance technologies increasingly become privatized, there's a risk that
+    protection becomes available only to those who can afford it, while surveillance capabilities
+    concentrate in the hands of powerful entities.
+    
+    **Principles for Democratic Security:**
+    
+    1. **Open Access**: Security technologies should be accessible to all, not just powerful institutions
+    2. **Transparency**: The capabilities and limitations of security systems should be publicly documented
+    3. **Community Governance**: Security standards should be developed with broad stakeholder input
+    4. **Protection Against Abuse**: Technologies should incorporate safeguards against misuse
+    5. **Educational Empowerment**: Knowledge about security should be widely shared
+    """)
+
+with ethics_col2:
+    st.subheader("Countering Surveillance Capitalism")
+    st.markdown("""
+    The privatization of security and surveillance creates markets that profit from undermining
+    privacy and autonomy. Quantum communication can serve as a counterbalance by:
+    
+    1. **Enabling Detection**: Helping ordinary people detect when they're under surveillance
+    2. **Creating Accountability**: Making surveillance more technically difficult and expensive
+    3. **Supporting Privacy as a Right**: Providing technical means to enforce privacy rights
+    4. **Fostering Trust**: Building communication systems based on verified security rather than trust
+    5. **Democratizing Protection**: Making advanced security accessible through open-source implementation
+    """)
+
+st.markdown("""
+### Beyond Security: Communication for Human Flourishing
+
+The ultimate goal of secure communication should not be merely to protect secrets, but to enable
+human connection, collaboration, and creativity without fear of exploitation or control.
+
+When people can communicate freely without fear of surveillance, they can:
+- Organize for positive social change
+- Share knowledge and innovations freely
+- Build communities based on authentic connection
+- Express themselves without self-censorship
+- Collaborate across borders on global challenges
+
+This simulator is a small step toward a future where secure communication is a public good,
+not a private commodity—where technology serves human flourishing rather than control.
+""")
+
+# Add demonstration of secure communication
+st.markdown("---")
+st.header("Practical Application: Secure Messaging")
+
+# Function to encrypt/decrypt with XOR (simplified for demonstration)
+def xor_encrypt_decrypt(message, key):
+    # Convert message to binary
+    binary_message = ''.join(format(ord(char), '08b') for char in message)
+    
+    # Ensure the key is long enough (in a real system, the key would be expanded properly)
+    binary_key = ''.join(str(bit) for bit in key)
+    if len(binary_key) < len(binary_message):
+        binary_key = binary_key * (len(binary_message) // len(binary_key) + 1)
+    binary_key = binary_key[:len(binary_message)]
+    
+    # XOR operation
+    result = ''
+    for i in range(len(binary_message)):
+        result += '1' if binary_message[i] != binary_key[i] else '0'
+    
+    # Convert back to characters (for display purposes)
+    result_bytes = [result[i:i+8] for i in range(0, len(result), 8)]
+    encrypted_chars = [chr(int(byte, 2)) for byte in result_bytes]
+    
+    return ''.join(encrypted_chars)
+
+# Example communication scenario
+st.subheader("Demonstration: Secure Communication Channel")
+
+comm_col1, comm_col2 = st.columns([1, 1])
+
+with comm_col1:
+    st.markdown("### Alice's Terminal")
+    
+    # Get a sample key (for demonstration)
+    sample_key = [random.randint(0, 1) for _ in range(64)]
+    
+    # Display the key as binary
+    st.markdown("**Generated Quantum Key:**")
+    key_display = ''.join(str(bit) for bit in sample_key[:32]) + "..."
+    st.code(key_display)
+    
+    # Get message from user
+    message = st.text_input("Enter a message to encrypt:", "The revolution will not be privatized.")
+    
+    if message:
+        # Encrypt the message
+        encrypted_message = xor_encrypt_decrypt(message, sample_key)
+        
+        st.markdown("**Encrypted Message (sending through insecure channel):**")
+        st.code(repr(encrypted_message))
+        
+        # Set session state for Bob's side
+        if 'message' not in st.session_state:
+            st.session_state.message = message
+        if 'encrypted_message' not in st.session_state:
+            st.session_state.encrypted_message = encrypted_message
+        if 'key' not in st.session_state:
+            st.session_state.key = sample_key
+
+with comm_col2:
+    st.markdown("### Bob's Terminal")
+    
+    # Display received encrypted message
+    st.markdown("**Received Encrypted Message:**")
+    if 'encrypted_message' in st.session_state:
+        st.code(repr(st.session_state.encrypted_message))
+    else:
+        st.code("Waiting for message...")
+    
+    # Show decryption with key
+    if 'encrypted_message' in st.session_state and 'key' in st.session_state:
+        st.markdown("**Decryption with Quantum Key:**")
+        decrypted = xor_encrypt_decrypt(st.session_state.encrypted_message, st.session_state.key)
+        st.code(decrypted)
+        
+        # Check if Eve is present (for demonstration)
+        if eavesdropping_percentage > 0:
+            st.error("🚨 Warning: Eavesdropping detected on quantum channel! Key security may be compromised.")
+            st.markdown("""
+            Since intrusion was detected during key distribution, this key should not be trusted.
+            In a real QKD system, Alice and Bob would abort this key and start a new exchange.
+            """)
+        else:
+            st.success("✅ Message securely received and decrypted with quantum-generated key")
+
+# Add an explanation
+st.markdown("""
+### How Secure Messaging Works with QKD
+
+In a real implementation of quantum-secured communication:
+
+1. **Key Generation**: Alice and Bob first use QKD to establish a shared secret key
+2. **Intrusion Detection**: They verify no eavesdropping occurred during key distribution
+3. **Symmetric Encryption**: They use the quantum-generated key with traditional encryption algorithms 
+   (like AES) to encrypt their messages
+4. **Secure Communication**: The encrypted messages can be sent over any communication channel
+5. **Regular Key Renewal**: The quantum key is regularly refreshed to maintain security
+
+This ensures that even if an adversary captures the encrypted messages, they cannot decrypt them without
+the quantum-generated key, which cannot be intercepted without detection.
+
+**Key difference from traditional encryption**: In conventional systems, security often relies on 
+computational hardness (like factoring large numbers), which quantum computers may eventually break.
+QKD security is based on the laws of physics, making it theoretically immune to computational attacks.
 """)
