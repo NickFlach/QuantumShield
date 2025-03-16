@@ -526,7 +526,7 @@ with comm_col1:
     st.code(key_display)
     
     # Get message from user
-    message = st.text_input("Enter a message to encrypt:", "The revolution will not be privatized.")
+    message = st.text_input("Enter a message to encrypt:", "The revolution will not be privatized.", key="alice_message_1")
     
     if message:
         # Encrypt the message
@@ -698,7 +698,7 @@ with comm_col1:
     st.code(key_display)
     
     # Get message from user
-    message = st.text_input("Enter a message to encrypt:", "The revolution will not be privatized.")
+    message = st.text_input("Enter a message to encrypt:", "The revolution will not be privatized.", key="alice_message_2")
     
     if message:
         # Encrypt the message
